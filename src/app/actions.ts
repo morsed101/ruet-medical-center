@@ -18,7 +18,7 @@ function validateAppointmentData(data: any) {
 
 export async function bookAppointment(data: any) {
   if (!validateAppointmentData(data)) {
-    return { success: false, message: "Invalid data provided." };
+    return { success: false, message: "Invalid data provided. Please fill out all fields." };
   }
 
   try {
@@ -37,7 +37,12 @@ export async function bookAppointment(data: any) {
   } catch (error) {
     let message = "An unknown error occurred.";
     if (error instanceof Error) {
-      message = error.message;
+        // Check for permission errors specifically
+        if (error.message.includes('permission-denied') || error.message.includes('insufficient permissions')) {
+            message = "Booking failed due to a permission error. Please ensure your Firestore security rules are set up correctly.";
+        } else {
+            message = error.message;
+        }
     }
     return { success: false, message: message };
   }
