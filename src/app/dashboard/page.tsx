@@ -6,12 +6,11 @@ import { AppointmentForm, Appointment } from "@/components/dashboard/appointment
 import { AppointmentHistory } from "@/components/dashboard/appointment-history";
 import { ServiceHours } from "@/components/dashboard/service-hours";
 import { AmbulanceInfo } from "@/components/dashboard/ambulance-info";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { collection, query, onSnapshot, orderBy } from "firebase/firestore";
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
+import { format } from "date-fns";
 
 export default function DashboardPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -26,40 +25,19 @@ export default function DashboardPage() {
       } else {
         router.push("/");
       }
+      setLoading(false); 
     });
     return () => unsubscribe();
   }, [router]);
 
-  useEffect(() => {
-    if (user) {
-      const q = query(collection(db, "users", user.uid, "appointments"), orderBy("createdAt", "desc"));
-      const unsubscribe = onSnapshot(q, (querySnapshot) => {
-        const newAppointments: Appointment[] = [];
-        querySnapshot.forEach((doc) => {
-          const data = doc.data();
-          // Ensure appointmentDate exists and is a Firestore Timestamp
-          if (data.appointmentDate && typeof data.appointmentDate.toDate === 'function') {
-            newAppointments.push({
-              id: doc.id,
-              doctor: data.doctorId,
-              date: format(data.appointmentDate.toDate(), "yyyy-MM-dd"),
-              time: data.appointmentTime,
-              status: data.status,
-            });
-          }
-        });
-        setAppointments(newAppointments);
-        setLoading(false);
-      }, (error) => {
-        console.error("Error fetching appointments: ", error);
-        setLoading(false);
-      });
-
-      return () => unsubscribe();
-    } else {
-        setLoading(false);
-    }
-  }, [user]);
+  const handleBookAppointment = (newAppointment: Omit<Appointment, 'id' | 'status'>) => {
+    const appointmentWithStatus: Appointment = {
+        ...newAppointment,
+        id: new Date().toISOString(), // Generate a unique ID
+        status: "Upcoming"
+    };
+    setAppointments(prev => [appointmentWithStatus, ...prev]);
+  };
 
   if (loading) {
     return (
@@ -79,7 +57,7 @@ export default function DashboardPage() {
   return (
     <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
       <div className="lg:col-span-2 xl:col-span-2 space-y-6">
-        <AppointmentForm user={user} />
+        <AppointmentForm user={user} onAppointmentBooked={handleBookAppointment} />
         <AppointmentHistory appointments={appointments} />
       </div>
       <div className="xl:col-span-1 space-y-6">

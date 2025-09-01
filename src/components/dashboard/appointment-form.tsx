@@ -17,7 +17,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { CalendarIcon, Stethoscope, Loader2 } from "lucide-react";
-import { bookAppointment } from "@/app/actions";
 
 export type Appointment = {
   id: string;
@@ -56,9 +55,10 @@ const timeSlots = [
 
 interface AppointmentFormProps {
     user: User | null;
+    onAppointmentBooked: (appointment: Omit<Appointment, 'id' | 'status'>) => void;
 }
 
-export function AppointmentForm({ user }: AppointmentFormProps) {
+export function AppointmentForm({ user, onAppointmentBooked }: AppointmentFormProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -84,29 +84,24 @@ export function AppointmentForm({ user }: AppointmentFormProps) {
     }
 
     setIsLoading(true);
-    // Serialize date before sending to server action
-    const appointmentData = {
-      ...data,
-      userId: user.uid,
-      appointmentDate: data.appointmentDate.toISOString(),
+    
+    // Simulate a network request
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    const newAppointment = {
+        doctor: data.doctorId,
+        date: format(data.appointmentDate, "yyyy-MM-dd"),
+        time: data.appointmentTime,
     };
-    const result = await bookAppointment(appointmentData);
-    setIsLoading(false);
+    
+    onAppointmentBooked(newAppointment);
 
-    if (result.success) {
-      toast({
+    setIsLoading(false);
+    toast({
         title: "Appointment Booked!",
         description: `Your appointment with ${data.doctorId} on ${format(data.appointmentDate, "PPP")} at ${data.appointmentTime} is confirmed.`,
-      });
-      form.reset();
-      // The onSnapshot listener in dashboard/page.tsx will handle UI updates.
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Booking Failed",
-        description: result.message,
-      });
-    }
+    });
+    form.reset();
   }
 
   return (

@@ -14,9 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
 
 const formSchema = z.object({
@@ -47,12 +46,6 @@ export function RegisterForm() {
       
       // Update the user's profile in Firebase Auth
       await updateProfile(user, { displayName: values.name });
-
-      // Create the user document in Firestore to store their details
-      await setDoc(doc(db, "users", user.uid), {
-        name: values.name,
-        email: values.email,
-      });
 
       router.push("/dashboard");
     } catch (error: any) {

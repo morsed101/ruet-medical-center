@@ -8,22 +8,18 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { onAuthStateChanged, User, updateProfile } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 
-interface UserData {
-  name: string;
-  email: string;
-}
 
 export default function ProfilePage() {
   const { toast } = useToast();
   const [user, setUser] = useState<User | null>(null);
-  const [userData, setUserData] = useState<UserData | null>(null);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [initialName, setInitialName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isPageLoading, setPageLoading] = useState(true);
 
@@ -31,22 +27,13 @@ export default function ProfilePage() {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        const docRef = doc(db, "users", currentUser.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const data = docSnap.data() as UserData;
-          setUserData(data);
-          setName(data.name);
-        } else {
-          // If no doc, it might be a new user, set from auth profile
-          const profileName = currentUser.displayName || '';
-          const profileEmail = currentUser.email || '';
-          setUserData({ name: profileName, email: profileEmail });
-          setName(profileName);
-        }
+        const currentName = currentUser.displayName || '';
+        const currentEmail = currentUser.email || '';
+        setName(currentName);
+        setInitialName(currentName);
+        setEmail(currentEmail);
       } else {
         setUser(null);
-        setUserData(null);
       }
       setPageLoading(false);
     });
@@ -54,16 +41,11 @@ export default function ProfilePage() {
   }, []);
 
   const handleSaveChanges = async () => {
-    if (!user || !userData) return;
+    if (!user) return;
     setIsLoading(true);
     try {
-      // Update Firebase Auth profile
       await updateProfile(user, { displayName: name });
-      
-      // Update Firestore document
-      await setDoc(doc(db, "users", user.uid), { name, email: userData.email }, { merge: true });
-      
-      setUserData((prev) => (prev ? { ...prev, name } : { name, email: user.email! }));
+      setInitialName(name);
       toast({
         title: "Success",
         description: "Your profile has been updated.",
@@ -120,12 +102,12 @@ export default function ProfilePage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={userData?.email ?? ''} disabled />
+              <Input id="email" type="email" value={email} disabled />
             </div>
           </div>
         </CardContent>
         <CardFooter>
-          <Button onClick={handleSaveChanges} disabled={isLoading || name === (userData?.name ?? '')}>
+          <Button onClick={handleSaveChanges} disabled={isLoading || name === initialName}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Save Changes
           </Button>

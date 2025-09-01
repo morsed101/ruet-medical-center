@@ -16,39 +16,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Link from 'next/link';
 import { CreditCard, LogOut, User as UserIcon } from 'lucide-react';
-import { auth, db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-
-interface UserData {
-  name: string;
-}
 
 export function UserNav() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [userName, setUserName] = useState('');
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        // Try to get name from Firestore first
-        const docRef = doc(db, "users", currentUser.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          const data = docSnap.data() as UserData;
-          setUserName(data.name);
-        } else if (currentUser.displayName) {
-          // Fallback to displayName from Auth
-          setUserName(currentUser.displayName);
-        } else {
-            setUserName('');
-        }
-      } else {
-        setUser(null);
-        setUserName('');
-      }
+      setUser(currentUser);
     });
     return () => unsubscribe();
   }, []);
@@ -58,7 +35,7 @@ export function UserNav() {
     router.push('/');
   };
 
-  const getInitials = (name: string) => {
+  const getInitials = (name: string | null | undefined) => {
     if (!name) return '';
     return name
       .split(' ')
@@ -70,6 +47,8 @@ export function UserNav() {
   if (!user) {
     return null;
   }
+
+  const userName = user.displayName;
 
   return (
     <DropdownMenu>
