@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -13,10 +14,15 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 
+interface UserData {
+  name: string;
+  email: string;
+}
+
 export default function ProfilePage() {
   const { toast } = useToast();
   const [user, setUser] = useState<User | null>(null);
-  const [userData, setUserData] = useState<{ name: string; email: string } | null>(null);
+  const [userData, setUserData] = useState<UserData | null>(null);
   const [name, setName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isPageLoading, setPageLoading] = useState(true);
@@ -28,9 +34,13 @@ export default function ProfilePage() {
         const docRef = doc(db, "users", currentUser.uid);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          const data = docSnap.data();
-          setUserData({ name: data.name, email: data.email });
+          const data = docSnap.data() as UserData;
+          setUserData(data);
           setName(data.name);
+        } else {
+          // If no doc, it might be a new user, set from auth
+          setUserData({ name: currentUser.displayName || '', email: currentUser.email || '' });
+          setName(currentUser.displayName || '');
         }
       }
       setPageLoading(false);
@@ -39,10 +49,10 @@ export default function ProfilePage() {
   }, []);
 
   const handleSaveChanges = async () => {
-    if (!user) return;
+    if (!user || !userData) return;
     setIsLoading(true);
     try {
-      await setDoc(doc(db, "users", user.uid), { name, email: user.email }, { merge: true });
+      await setDoc(doc(db, "users", user.uid), { name, email: userData.email }, { merge: true });
       setUserData((prev) => (prev ? { ...prev, name } : { name, email: user.email! }));
       toast({
         title: "Success",
@@ -85,7 +95,7 @@ export default function ProfilePage() {
           <div className="flex items-center gap-4">
             <Avatar className="h-20 w-20">
               <AvatarImage src={user?.photoURL || `https://picsum.photos/100`} alt="@student" data-ai-hint="person portrait" />
-              <AvatarFallback>{userData?.name?.charAt(0) ?? 'S'}</AvatarFallback>
+              <AvatarFallback>{userData?.name?.charAt(0)?.toUpperCase() ?? 'S'}</AvatarFallback>
             </Avatar>
             <div className="space-y-1">
               <h2 className="text-2xl font-bold">{userData?.name}</h2>
@@ -100,7 +110,7 @@ export default function ProfilePage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={userData?.email} disabled />
+              <Input id="email" type="email" value={userData?.email ?? ''} disabled />
             </div>
           </div>
         </CardContent>

@@ -45,6 +45,7 @@ export function RegisterForm() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
       
+      // Ensure the user's name and email are stored in Firestore
       await setDoc(doc(db, "users", user.uid), {
         name: values.name,
         email: values.email,

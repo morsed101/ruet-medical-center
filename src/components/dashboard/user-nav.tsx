@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -19,6 +20,10 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 
+interface UserData {
+  name: string;
+}
+
 export function UserNav() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
@@ -31,8 +36,11 @@ export function UserNav() {
         const docRef = doc(db, "users", currentUser.uid);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          setUserName(docSnap.data().name);
+          const data = docSnap.data() as UserData;
+          setUserName(data.name);
         }
+      } else {
+        setUserName('');
       }
     });
     return () => unsubscribe();
@@ -44,10 +52,12 @@ export function UserNav() {
   };
 
   const getInitials = (name: string) => {
+    if (!name) return '';
     return name
       .split(' ')
       .map((n) => n[0])
-      .join('');
+      .join('')
+      .toUpperCase();
   };
 
   if (!user) {
@@ -60,7 +70,7 @@ export function UserNav() {
         <Button variant="ghost" className="relative h-9 w-9 rounded-full">
           <Avatar className="h-9 w-9">
             <AvatarImage src={user.photoURL || `https://picsum.photos/100`} alt="@student" data-ai-hint="person portrait" />
-            <AvatarFallback>{getInitials(userName) || 'SN'}</AvatarFallback>
+            <AvatarFallback>{getInitials(userName) || 'S'}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
