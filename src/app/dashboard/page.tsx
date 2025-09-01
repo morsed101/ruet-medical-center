@@ -37,17 +37,21 @@ export default function DashboardPage() {
         const newAppointments: Appointment[] = [];
         querySnapshot.forEach((doc) => {
           const data = doc.data();
-          newAppointments.push({
-            id: doc.id,
-            doctor: data.doctorId,
-            date: format(data.appointmentDate.toDate(), "yyyy-MM-dd"),
-            time: data.appointmentTime,
-            status: data.status,
-          });
+          // Ensure appointmentDate exists and is a Firestore Timestamp
+          if (data.appointmentDate && typeof data.appointmentDate.toDate === 'function') {
+            newAppointments.push({
+              id: doc.id,
+              doctor: data.doctorId,
+              date: format(data.appointmentDate.toDate(), "yyyy-MM-dd"),
+              time: data.appointmentTime,
+              status: data.status,
+            });
+          }
         });
         setAppointments(newAppointments);
         setLoading(false);
-      }, () => {
+      }, (error) => {
+        console.error("Error fetching appointments: ", error);
         setLoading(false);
       });
 
