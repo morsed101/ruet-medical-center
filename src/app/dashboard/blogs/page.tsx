@@ -47,7 +47,7 @@ export default function BlogsPage() {
         </p>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+      <div className="grid gap-8 md:grid-cols-2">
         {blogPosts.map((post) => (
           <Card key={post.title} className="overflow-hidden">
             <Link href="#" className="block hover:opacity-90 transition-opacity">
@@ -56,7 +56,7 @@ export default function BlogsPage() {
                 alt={post.title}
                 width={800}
                 height={400}
-                className="w-full object-cover"
+                className="w-full object-cover aspect-[2/1]"
                 data-ai-hint={post.imageHint}
                 />
             </Link>

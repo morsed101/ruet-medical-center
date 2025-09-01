@@ -11,7 +11,6 @@ import { auth } from "@/lib/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
-import { format } from "date-fns";
 
 export default function DashboardPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -42,12 +41,12 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-        <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-          <div className="lg:col-span-2 xl:col-span-2 space-y-6">
+        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-6">
              <Skeleton className="h-[450px] w-full" />
              <Skeleton className="h-[300px] w-full" />
           </div>
-           <div className="xl:col-span-1 space-y-6">
+           <div className="lg:col-span-1 space-y-6">
              <Skeleton className="h-[200px] w-full" />
              <Skeleton className="h-[200px] w-full" />
              <Skeleton className="h-[300px] w-full" />
@@ -57,12 +56,12 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-      <div className="lg:col-span-2 xl:col-span-2 space-y-6">
+    <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
+      <div className="lg:col-span-2 space-y-6">
         <AppointmentForm user={user} onAppointmentBooked={handleBookAppointment} />
         <AppointmentHistory appointments={appointments} />
       </div>
-      <div className="xl:col-span-1 space-y-6">
+      <div className="lg:col-span-1 space-y-6">
         <ServiceHours />
         <AmbulanceInfo />
         <HealthTips />

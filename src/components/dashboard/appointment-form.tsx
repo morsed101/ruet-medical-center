@@ -90,8 +90,11 @@ export function AppointmentForm({ user, onAppointmentBooked }: AppointmentFormPr
     // Simulate a network request
     await new Promise(resolve => setTimeout(resolve, 1000));
     
+    const doctor = doctors[data.doctorType as keyof typeof doctors].find(d => d.name === data.doctorId);
+    const doctorName = doctor ? doctor.name : data.doctorId;
+    
     const newAppointment = {
-        doctor: data.doctorId,
+        doctor: doctorName,
         date: format(data.appointmentDate, "yyyy-MM-dd"),
         time: data.appointmentTime,
     };
@@ -101,7 +104,7 @@ export function AppointmentForm({ user, onAppointmentBooked }: AppointmentFormPr
     setIsLoading(false);
     toast({
         title: "Appointment Booked!",
-        description: `Your appointment with ${data.doctorId} on ${format(data.appointmentDate, "PPP")} at ${data.appointmentTime} is confirmed.`,
+        description: `Your appointment with ${doctorName} on ${format(data.appointmentDate, "PPP")} at ${data.appointmentTime} is confirmed.`,
     });
     form.reset();
   }
@@ -114,7 +117,7 @@ export function AppointmentForm({ user, onAppointmentBooked }: AppointmentFormPr
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent className="grid gap-6 sm:grid-cols-2">
+          <CardContent className="grid gap-6 md:grid-cols-2">
             <FormField
               control={form.control}
               name="doctorType"
