@@ -1,6 +1,7 @@
 "use server";
 
-import { format } from "date-fns";
+import { db } from "@/lib/firebase";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 // A basic schema-like check without Zod
 function validateAppointmentData(data: any) {
@@ -9,16 +10,31 @@ function validateAppointmentData(data: any) {
     typeof data.doctorType === "string" &&
     typeof data.doctorId === "string" &&
     data.appointmentDate instanceof Date &&
-    typeof data.appointmentTime === "string"
+    typeof data.appointmentTime === "string" &&
+    typeof data.userId === "string"
   );
 }
 
-export async function bookAppointment(data: unknown) {
+export async function bookAppointment(data: any) {
   if (!validateAppointmentData(data)) {
     return { success: false, message: "Invalid data provided." };
   }
 
-  // With AI removed, we'll just confirm the appointment.
-  // In a real app, you'd perform non-AI validation against a database here.
-  return { success: true, message: "Appointment confirmed!" };
+  try {
+    await addDoc(collection(db, "users", data.userId, "appointments"), {
+      doctorType: data.doctorType,
+      doctorId: data.doctorId,
+      appointmentDate: data.appointmentDate,
+      appointmentTime: data.appointmentTime,
+      status: "Upcoming",
+      createdAt: serverTimestamp(),
+    });
+    return { success: true, message: "Appointment confirmed!" };
+  } catch (error) {
+    let message = "An unknown error occurred.";
+    if (error instanceof Error) {
+      message = error.message;
+    }
+    return { success: false, message: message };
+  }
 }

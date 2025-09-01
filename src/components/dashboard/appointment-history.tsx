@@ -26,22 +26,30 @@ export function AppointmentHistory({ appointments }: AppointmentHistoryProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {appointments.map((appointment, index) => (
-              <TableRow key={index}>
-                <TableCell className="font-medium">{appointment.doctor}</TableCell>
-                <TableCell>{appointment.date}</TableCell>
-                <TableCell>{appointment.time}</TableCell>
-                <TableCell className="text-right">
-                  <Badge variant={
-                    appointment.status === "Upcoming" ? "default" :
-                    appointment.status === "Completed" ? "secondary" :
-                    "destructive"
-                  }>
-                    {appointment.status}
-                  </Badge>
+            {appointments.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="text-center h-24">
+                  No appointments found.
                 </TableCell>
               </TableRow>
-            ))}
+            ) : (
+              appointments.map((appointment) => (
+                <TableRow key={appointment.id}>
+                  <TableCell className="font-medium">{appointment.doctor}</TableCell>
+                  <TableCell>{appointment.date}</TableCell>
+                  <TableCell>{appointment.time}</TableCell>
+                  <TableCell className="text-right">
+                    <Badge variant={
+                      appointment.status === "Upcoming" ? "default" :
+                      appointment.status === "Completed" ? "secondary" :
+                      "destructive"
+                    }>
+                      {appointment.status}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </CardContent>

@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
+import type { User } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -19,12 +20,12 @@ import { CalendarIcon, Stethoscope, Loader2 } from "lucide-react";
 import { bookAppointment } from "@/app/actions";
 
 export type Appointment = {
+  id: string;
   doctor: string;
   date: string;
   time: string;
   status: "Upcoming" | "Completed" | "Cancelled";
 };
-
 
 const appointmentSchema = z.object({
   doctorType: z.string().min(1, "Please select a doctor type."),
@@ -54,10 +55,10 @@ const timeSlots = [
 ];
 
 interface AppointmentFormProps {
-    onAppointmentBooked: (appointment: Omit<Appointment, 'status'>) => void;
+    user: User | null;
 }
 
-export function AppointmentForm({ onAppointmentBooked }: AppointmentFormProps) {
+export function AppointmentForm({ user }: AppointmentFormProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -73,8 +74,17 @@ export function AppointmentForm({ onAppointmentBooked }: AppointmentFormProps) {
   const doctorType = form.watch("doctorType");
 
   async function onSubmit(data: AppointmentFormValues) {
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Not Authenticated",
+            description: "You must be logged in to book an appointment.",
+        });
+        return;
+    }
+
     setIsLoading(true);
-    const result = await bookAppointment(data);
+    const result = await bookAppointment({ ...data, userId: user.uid });
     setIsLoading(false);
 
     if (result.success) {
@@ -82,12 +92,8 @@ export function AppointmentForm({ onAppointmentBooked }: AppointmentFormProps) {
         title: "Appointment Booked!",
         description: `Your appointment with ${data.doctorId} on ${format(data.appointmentDate, "PPP")} at ${data.appointmentTime} is confirmed.`,
       });
-      onAppointmentBooked({
-        doctor: data.doctorId,
-        date: format(data.appointmentDate, "yyyy-MM-dd"),
-        time: data.appointmentTime,
-      });
       form.reset();
+      // The onSnapshot listener in dashboard/page.tsx will handle UI updates.
     } else {
       toast({
         variant: "destructive",
@@ -112,7 +118,10 @@ export function AppointmentForm({ onAppointmentBooked }: AppointmentFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Doctor Type</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={(value) => {
+                      field.onChange(value);
+                      form.setValue('doctorId', '');
+                  }} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select type" />
