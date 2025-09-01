@@ -48,7 +48,7 @@ export function RegisterForm() {
       // Update the user's profile in Firebase Auth
       await updateProfile(user, { displayName: values.name });
 
-      // Ensure the user's name and email are stored in Firestore
+      // Create the user document in Firestore to store their details
       await setDoc(doc(db, "users", user.uid), {
         name: values.name,
         email: values.email,
