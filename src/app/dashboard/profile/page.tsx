@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { auth, db } from "@/lib/firebase";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { onAuthStateChanged, User, updateProfile } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
@@ -38,10 +38,15 @@ export default function ProfilePage() {
           setUserData(data);
           setName(data.name);
         } else {
-          // If no doc, it might be a new user, set from auth
-          setUserData({ name: currentUser.displayName || '', email: currentUser.email || '' });
-          setName(currentUser.displayName || '');
+          // If no doc, it might be a new user, set from auth profile
+          const profileName = currentUser.displayName || '';
+          const profileEmail = currentUser.email || '';
+          setUserData({ name: profileName, email: profileEmail });
+          setName(profileName);
         }
+      } else {
+        setUser(null);
+        setUserData(null);
       }
       setPageLoading(false);
     });
@@ -52,7 +57,12 @@ export default function ProfilePage() {
     if (!user || !userData) return;
     setIsLoading(true);
     try {
+      // Update Firebase Auth profile
+      await updateProfile(user, { displayName: name });
+      
+      // Update Firestore document
       await setDoc(doc(db, "users", user.uid), { name, email: userData.email }, { merge: true });
+      
       setUserData((prev) => (prev ? { ...prev, name } : { name, email: user.email! }));
       toast({
         title: "Success",
@@ -95,10 +105,10 @@ export default function ProfilePage() {
           <div className="flex items-center gap-4">
             <Avatar className="h-20 w-20">
               <AvatarImage src={user?.photoURL || `https://picsum.photos/100`} alt="@student" data-ai-hint="person portrait" />
-              <AvatarFallback>{userData?.name?.charAt(0)?.toUpperCase() ?? 'S'}</AvatarFallback>
+              <AvatarFallback>{name?.charAt(0)?.toUpperCase() ?? 'S'}</AvatarFallback>
             </Avatar>
             <div className="space-y-1">
-              <h2 className="text-2xl font-bold">{userData?.name}</h2>
+              <h2 className="text-2xl font-bold">{name}</h2>
               <p className="text-muted-foreground">Student ID: {user?.uid.substring(0, 8)}</p>
             </div>
           </div>
@@ -115,7 +125,7 @@ export default function ProfilePage() {
           </div>
         </CardContent>
         <CardFooter>
-          <Button onClick={handleSaveChanges} disabled={isLoading}>
+          <Button onClick={handleSaveChanges} disabled={isLoading || name === (userData?.name ?? '')}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Save Changes
           </Button>

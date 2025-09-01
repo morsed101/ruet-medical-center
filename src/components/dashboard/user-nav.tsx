@@ -31,15 +31,22 @@ export function UserNav() {
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
       if (currentUser) {
+        setUser(currentUser);
+        // Try to get name from Firestore first
         const docRef = doc(db, "users", currentUser.uid);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
           const data = docSnap.data() as UserData;
           setUserName(data.name);
+        } else if (currentUser.displayName) {
+          // Fallback to displayName from Auth
+          setUserName(currentUser.displayName);
+        } else {
+            setUserName('');
         }
       } else {
+        setUser(null);
         setUserName('');
       }
     });
@@ -77,7 +84,7 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{userName || 'Student Name'}</p>
+            <p className="text-sm font-medium leading-none">{userName || 'Student'}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user.email}
             </p>
