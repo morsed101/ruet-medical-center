@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from 'next/link';
-import { CreditCard, LogOut, User as UserIcon } from 'lucide-react';
+import { CalendarCheck, LogOut, User as UserIcon } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 
@@ -78,8 +78,8 @@ export function UserNav() {
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/dashboard">
-                <CreditCard className="mr-2 h-4 w-4" />
+            <Link href="/dashboard/appointments">
+                <CalendarCheck className="mr-2 h-4 w-4" />
                 <span>Appointments</span>
             </Link>
           </DropdownMenuItem>
