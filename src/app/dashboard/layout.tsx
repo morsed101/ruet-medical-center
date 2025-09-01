@@ -1,7 +1,7 @@
 import { SidebarProvider, Sidebar, SidebarTrigger, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarInset, SidebarFooter } from "@/components/ui/sidebar";
 import { UserNav } from '@/components/dashboard/user-nav';
 import Link from "next/link";
-import { LayoutDashboard, User, LogOut, Stethoscope, Rss } from 'lucide-react';
+import { LayoutDashboard, User, LogOut, Stethoscope, Rss, Users } from 'lucide-react';
 
 export default function DashboardLayout({
   children,
@@ -26,6 +26,14 @@ export default function DashboardLayout({
                 <Link href="/dashboard">
                   <LayoutDashboard />
                   <span>Dashboard</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/dashboard/doctors">
+                  <Users />
+                  <span>Doctors</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
