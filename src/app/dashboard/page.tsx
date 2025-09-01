@@ -6,6 +6,7 @@ import { AppointmentForm, Appointment } from "@/components/dashboard/appointment
 import { AppointmentHistory } from "@/components/dashboard/appointment-history";
 import { ServiceHours } from "@/components/dashboard/service-hours";
 import { AmbulanceInfo } from "@/components/dashboard/ambulance-info";
+import { HealthTips } from "@/components/dashboard/health-tips";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { useRouter } from "next/navigation";
@@ -49,6 +50,7 @@ export default function DashboardPage() {
            <div className="xl:col-span-1 space-y-6">
              <Skeleton className="h-[200px] w-full" />
              <Skeleton className="h-[200px] w-full" />
+             <Skeleton className="h-[300px] w-full" />
            </div>
         </div>
     );
@@ -63,6 +65,7 @@ export default function DashboardPage() {
       <div className="xl:col-span-1 space-y-6">
         <ServiceHours />
         <AmbulanceInfo />
+        <HealthTips />
       </div>
     </div>
   );
