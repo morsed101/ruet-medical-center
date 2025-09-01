@@ -13,11 +13,11 @@ export default function DashboardLayout({
       <Sidebar>
         <SidebarContent>
           <SidebarHeader className="p-4">
-            <Link href="/dashboard" className="flex items-center gap-2" aria-label="CampusDoc Home">
+            <Link href="/dashboard" className="flex items-center gap-2" aria-label="RUET MEDICAL CENTER Home">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20 text-primary">
                 <Stethoscope className="h-6 w-6" />
               </div>
-              <span className="font-semibold text-xl group-data-[collapsible=icon]:hidden">CampusDoc</span>
+              <span className="font-semibold text-xl group-data-[collapsible=icon]:hidden">RUET MEDICAL CENTER</span>
             </Link>
           </SidebarHeader>
           <SidebarMenu>

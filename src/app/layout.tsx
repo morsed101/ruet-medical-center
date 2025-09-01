@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'CampusDoc',
-  description: 'Your Campus Health Partner',
+  title: 'RUET MEDICAL CENTER',
+  description: 'Your Health Partner at RUET',
 };
 
 export default function RootLayout({

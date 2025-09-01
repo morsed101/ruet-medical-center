@@ -11,7 +11,7 @@ const doctors = [
         specialization: "General Medicine (MBBS)",
         image: "https://picsum.photos/100/100",
         imageHint: "doctor portrait",
-        email: "sharma@campusdoc.com",
+        email: "sharma@ruetmedical.com",
         phone: "123-456-7890"
     },
     {
@@ -19,7 +19,7 @@ const doctors = [
         specialization: "General Medicine (MBBS)",
         image: "https://picsum.photos/100/101",
         imageHint: "doctor portrait",
-        email: "gupta@campusdoc.com",
+        email: "gupta@ruetmedical.com",
         phone: "123-456-7891"
     },
     {
@@ -27,7 +27,7 @@ const doctors = [
         specialization: "Ophthalmologist (Eye Specialist)",
         image: "https://picsum.photos/100/102",
         imageHint: "doctor portrait",
-        email: "acharya@campusdoc.com",
+        email: "acharya@ruetmedical.com",
         phone: "123-456-7892"
     },
     {
@@ -35,7 +35,7 @@ const doctors = [
         specialization: "Dentist",
         image: "https://picsum.photos/100/103",
         imageHint: "doctor portrait",
-        email: "verma@campusdoc.com",
+        email: "verma@ruetmedical.com",
         phone: "123-456-7893"
     },
     {
@@ -43,7 +43,7 @@ const doctors = [
         specialization: "Psychiatrist (Mental Health)",
         image: "https://picsum.photos/100/104",
         imageHint: "doctor portrait",
-        email: "singh@campusdoc.com",
+        email: "singh@ruetmedical.com",
         phone: "123-456-7894"
     },
     {
@@ -51,7 +51,7 @@ const doctors = [
         specialization: "Internal Medicine",
         image: "https://picsum.photos/100/105",
         imageHint: "doctor portrait",
-        email: "joshi@campusdoc.com",
+        email: "joshi@ruetmedical.com",
         phone: "123-456-7895"
     }
 ]

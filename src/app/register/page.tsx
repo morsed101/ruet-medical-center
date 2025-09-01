@@ -9,7 +9,7 @@ export default function RegisterPage() {
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/20 text-primary">
             <Stethoscope className="h-8 w-8" />
           </div>
-          <h1 className="text-3xl font-bold text-center">Create your CampusDoc Account</h1>
+          <h1 className="text-3xl font-bold text-center">Create your RUET MEDICAL CENTER Account</h1>
           <p className="text-muted-foreground text-center mt-2">Join to manage your health on campus.</p>
         </div>
         <RegisterForm />
