@@ -84,7 +84,13 @@ export function AppointmentForm({ user }: AppointmentFormProps) {
     }
 
     setIsLoading(true);
-    const result = await bookAppointment({ ...data, userId: user.uid });
+    // Serialize date before sending to server action
+    const appointmentData = {
+      ...data,
+      userId: user.uid,
+      appointmentDate: data.appointmentDate.toISOString(),
+    };
+    const result = await bookAppointment(appointmentData);
     setIsLoading(false);
 
     if (result.success) {

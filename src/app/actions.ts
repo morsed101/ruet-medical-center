@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/firebase";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { addDoc, collection, serverTimestamp, Timestamp } from "firebase/firestore";
 
 // A basic schema-like check without Zod
 function validateAppointmentData(data: any) {
@@ -9,7 +9,7 @@ function validateAppointmentData(data: any) {
     data &&
     typeof data.doctorType === "string" &&
     typeof data.doctorId === "string" &&
-    data.appointmentDate instanceof Date &&
+    typeof data.appointmentDate === "string" && // Date is a string now
     typeof data.appointmentTime === "string" &&
     typeof data.userId === "string"
   );
@@ -21,10 +21,13 @@ export async function bookAppointment(data: any) {
   }
 
   try {
+    // Convert the date string back to a Date object, then to a Firestore Timestamp
+    const appointmentTimestamp = Timestamp.fromDate(new Date(data.appointmentDate));
+
     await addDoc(collection(db, "users", data.userId, "appointments"), {
       doctorType: data.doctorType,
       doctorId: data.doctorId,
-      appointmentDate: data.appointmentDate,
+      appointmentDate: appointmentTimestamp,
       appointmentTime: data.appointmentTime,
       status: "Upcoming",
       createdAt: serverTimestamp(),
