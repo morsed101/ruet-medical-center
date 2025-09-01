@@ -39,12 +39,14 @@ type AppointmentFormValues = z.infer<typeof appointmentSchema>;
 
 const doctors = {
   mbbs: [
-    { id: "dr_sharma", name: "Dr. Sharma (MBBS)" },
-    { id: "dr_gupta", name: "Dr. Gupta (MBBS)" },
+    { id: "dr_sharma", name: "Dr. Sharma (General Medicine)" },
+    { id: "dr_gupta", name: "Dr. Gupta (General Medicine)" },
   ],
   specialist: [
-    { id: "dr_patel_cardio", name: "Dr. Patel (Cardiologist)" },
-    { id: "dr_singh_derma", name: "Dr. Singh (Dermatologist)" },
+    { id: "dr_acharya_eye", name: "Dr. Acharya (Ophthalmologist)" },
+    { id: "dr_verma_dental", name: "Dr. Verma (Dentist)" },
+    { id: "dr_singh_mental", name: "Dr. Singh (Psychiatrist)" },
+    { id: "dr_joshi_medicine", name: "Dr. Joshi (Internal Medicine)" },
   ],
 };
 
@@ -129,7 +131,7 @@ export function AppointmentForm({ user, onAppointmentBooked }: AppointmentFormPr
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="mbbs">MBBS Doctor</SelectItem>
+                      <SelectItem value="mbbs">General Doctor</SelectItem>
                       <SelectItem value="specialist">Specialist</SelectItem>
                     </SelectContent>
                   </Select>
