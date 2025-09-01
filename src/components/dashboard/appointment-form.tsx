@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -16,6 +17,14 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { CalendarIcon, Stethoscope, Loader2 } from "lucide-react";
 import { bookAppointment } from "@/app/actions";
+
+export type Appointment = {
+  doctor: string;
+  date: string;
+  time: string;
+  status: "Upcoming" | "Completed" | "Cancelled";
+};
+
 
 const appointmentSchema = z.object({
   doctorType: z.string().min(1, "Please select a doctor type."),
@@ -40,11 +49,15 @@ const doctors = {
 };
 
 const timeSlots = [
-  "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", 
+  "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM",
   "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"
 ];
 
-export function AppointmentForm() {
+interface AppointmentFormProps {
+    onAppointmentBooked: (appointment: Omit<Appointment, 'status'>) => void;
+}
+
+export function AppointmentForm({ onAppointmentBooked }: AppointmentFormProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -68,6 +81,11 @@ export function AppointmentForm() {
       toast({
         title: "Appointment Booked!",
         description: `Your appointment with ${data.doctorId} on ${format(data.appointmentDate, "PPP")} at ${data.appointmentTime} is confirmed.`,
+      });
+      onAppointmentBooked({
+        doctor: data.doctorId,
+        date: format(data.appointmentDate, "yyyy-MM-dd"),
+        time: data.appointmentTime,
       });
       form.reset();
     } else {

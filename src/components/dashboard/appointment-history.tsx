@@ -1,35 +1,14 @@
+
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Appointment } from "./appointment-form";
 
-const appointments = [
-  {
-    doctor: "Dr. Sharma (MBBS)",
-    date: "2024-08-15",
-    time: "10:00 AM",
-    status: "Upcoming",
-  },
-  {
-    doctor: "Dr. Patel (Cardiologist)",
-    date: "2024-07-22",
-    time: "11:00 AM",
-    status: "Completed",
-  },
-  {
-    doctor: "Dr. Gupta (MBBS)",
-    date: "2024-06-30",
-    time: "03:00 PM",
-    status: "Completed",
-  },
-  {
-    doctor: "Dr. Sharma (MBBS)",
-    date: "2024-05-10",
-    time: "09:00 AM",
-    status: "Cancelled",
-  },
-];
+interface AppointmentHistoryProps {
+  appointments: Appointment[];
+}
 
-export function AppointmentHistory() {
+export function AppointmentHistory({ appointments }: AppointmentHistoryProps) {
   return (
     <Card>
       <CardHeader>
